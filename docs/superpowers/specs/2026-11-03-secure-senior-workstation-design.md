@@ -33,7 +33,7 @@ Out of scope: a determined attacker with long-term physical access; targeted nat
 ## 4. Scope
 
 ### 4.1 In scope
-- **Hardware:** Lenovo IdeaPad 3 15ADA05 (model 81W1: Ryzen 3, 4GB RAM, 128GB SSD, 15.6" FHD TN, 2-cell battery), listed at £125 on Facebook Marketplace. RAM to be upgraded to 8GB if the spare slot is confirmed. The built-in battery acts as a short-term UPS; battery charge limited to ~80% ("Conservation Mode"). Existing monitor/keyboard/mouse may be used (open item).
+- **Hardware:** Lenovo IdeaPad 3i, 15.6" (Intel Core i3, new blank SSD; the exact model code and RAM are to be read off the machine and recorded in the runbook). RAM to be upgraded to 8GB if the spare slot is confirmed. The built-in battery acts as a short-term UPS; battery charge limited to ~80% ("Conservation Mode"). Existing monitor/keyboard/mouse may be used (open item).
 - **OS:** Debian stable, minimal desktop, Windows fully wiped.
 - **Accounts:** standard non-sudo `grandma`; separate `admin`.
 - **Apps:** Gmail and Google Docs (Firefox ESR kiosk window "Google"), Facebook (separate kiosk window and profile), Downloads folder, Print, Help. **No office suite installed** (removes macro and document-parser attack surface).
@@ -84,7 +84,7 @@ The laptop is fully set up and tested before delivery: her home Wi-Fi is saved, 
 
 ### 6.1 Firmware and disk
 - Wipe Windows; update BIOS; set a BIOS supervisor password; lock boot order (no USB boot after install); Secure Boot enabled; Lenovo Conservation Mode on.
-- Full-disk encryption (LUKS2 on btrfs) with TPM2 auto-unlock (`systemd-cryptenroll`). If AMD fTPM unlock proves unreliable on this laptop, fall back to no disk encryption plus the BIOS lock (theft is a low risk compared to the maintenance burden of a boot passphrase); decision recorded in the runbook.
+- Full-disk encryption (LUKS2 on btrfs) with TPM2 auto-unlock (`systemd-cryptenroll`). If TPM (Intel PTT) unlock proves unreliable on this laptop, fall back to no disk encryption plus the BIOS lock (theft is a low risk compared to the maintenance burden of a boot passphrase); decision recorded in the runbook.
 - btrfs subvolumes for root and home; snapper snapshots before and after each apt run; documented rollback procedure including a boot fallback.
 
 ### 6.2 Browser (Firefox ESR, policy-enforced, confined)

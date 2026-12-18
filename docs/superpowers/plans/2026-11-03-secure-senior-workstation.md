@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Provision one refurbished Lenovo IdeaPad 3 15ADA05 running hardened Debian into a locked-down appliance for an elderly user (Gmail, Google Docs, Facebook, Downloads, Print, Help) that the administrator can support remotely.
+**Goal:** Provision one refurbished Lenovo IdeaPad 3i (Intel Core i3) running hardened Debian into a locked-down appliance for an elderly user (Gmail, Google Docs, Facebook, Downloads, Print, Help) that the administrator can support remotely.
 
 **Architecture:** A scripted provisioning kit (numbered idempotent bash scripts + config templates) plus two small custom programs: the download "airlock" (Python) and the Home screen (Python/GTK). Each requirement is pinned by a check script under `verify/checks/` that fails on an unprovisioned machine and passes after the matching script runs. Pure-Python logic is unit-tested with pytest anywhere; system checks run on the laptop.
 
@@ -14,7 +14,7 @@
 
 ## Global Constraints
 
-- Hardware: Lenovo IdeaPad 3 15ADA05 (81W1), Ryzen 3, 128GB SSD, RAM upgraded to 8GB if the spare slot is confirmed (else 4GB with zram); Lenovo Conservation Mode on; mouse and keyboard UX (no gestures, drag-drop or right-click needed).
+- Hardware: Lenovo IdeaPad 3i 15.6" (Intel Core i3), new SSD, RAM upgraded to 8GB if the spare slot is confirmed (else 4GB with zram); Lenovo Conservation Mode on; mouse and keyboard UX (no gestures, drag-drop or right-click needed).
 - OS: Debian stable, minimal desktop, Windows wiped. **No office suite installed**; writing is Google Docs.
 - Accounts: standard non-sudo `grandma` (auto-login); separate `admin`; root login disabled.
 - Firmware: BIOS supervisor password, Secure Boot on, boot order locked after install. Disk: LUKS2 on btrfs with TPM2 auto-unlock, else unencrypted + BIOS lock (decision recorded in runbook).
