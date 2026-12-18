@@ -15,8 +15,29 @@ run chmod 0700 /home/admin
 run chmod 0711 /home/grandma     # others may pass through (not list) so the airlock service can reach ~/Downloads
 run passwd -l root
 
-# Services she must not have.
-for svc in ssh bluetooth; do run_ok systemctl disable --now "$svc"; done
+# Services she must not have. sshd is deliberately NOT here: we provision over it, and
+# scripts/10-lock-ssh.sh turns it off as the very last step (decisions.md, ruling B1).
+run apt-get install -y openssh-server
+run systemctl enable --now ssh
+run_ok systemctl disable --now bluetooth
+
+# Battery: stop charging at ~80% (Lenovo Conservation Mode), re-applied at every boot.
+run install -D -m 0755 "$SENIOR_LAPTOP_DIR/hardening/conservation-mode.sh" /usr/local/sbin/senior-laptop-conservation
+write_file /etc/systemd/system/conservation-mode.service 0644 <<'UNIT'
+[Unit]
+Description=Limit battery charge to ~80% (Conservation Mode)
+After=multi-user.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/senior-laptop-conservation
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+run systemctl daemon-reload
+run systemctl enable --now conservation-mode.service
 
 # Auto-login straight to the shell: no login screen.
 write_file /etc/greetd/config.toml 0644 <<'TOML'

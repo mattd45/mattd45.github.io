@@ -61,5 +61,7 @@ run ufw allow out 67:68/udp
 run ufw allow out 41641/udp
 # RustDesk direct access, reachable only over the tailnet interface (verify in the Task 3 spike).
 run ufw allow in on tailscale0 to any port 21118 proto tcp
+# Provisioning window only: admin SSH over the home LAN, removed by scripts/10-lock-ssh.sh.
+run ufw allow in proto tcp from 192.168.0.0/16 to any port 22
 run ufw --force enable
 log "done"

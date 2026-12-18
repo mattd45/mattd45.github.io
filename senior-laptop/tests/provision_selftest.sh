@@ -6,6 +6,7 @@ fail=0
 bad() { echo "FAIL: $1"; fail=1; }
 dry() { DRY_RUN=1 SENIOR_LAPTOP_DIR="$HERE" HER_NAME=Ann WIFI_SSID=H TAILSCALE_AUTHKEY=k HEALTHCHECK_URL=u bash "$HERE/scripts/$1" 2>&1; }
 expect() { dry "$1" | grep -qF -- "$2" || bad "$1 should do: $2"; }
+refuse() { ! dry "$1" | grep -qF -- "$2" || bad "$1 must not do: $2"; }
 
 expect 01-base.sh "chmod 0711 /home/grandma"                       # airlock must be able to reach ~/Downloads
 expect 01-base.sh "chmod 0700 /home/admin"
@@ -13,6 +14,13 @@ expect 01-base.sh "write /etc/systemd/system/apt-daily.timer.d/10-senior.conf"
 expect 01-base.sh "write /etc/systemd/system/apt-daily-upgrade.timer.d/10-senior.conf"
 expect 01-base.sh "enable --now snapper-cleanup.timer"
 grep -q -- "--cleanup-algorithm number" "$HERE/scripts/01-base.sh" || bad "snapshots must carry a cleanup algorithm"
+# SSH stays on while we provision over it; only 10-lock-ssh.sh turns it off (decisions.md).
+refuse 01-base.sh "disable --now ssh"
+expect 01-base.sh "write /etc/systemd/system/conservation-mode.service"
+expect 01-base.sh "enable --now conservation-mode.service"
+expect 02-network.sh "ufw allow in proto tcp from 192.168.0.0/16 to any port 22"
+expect 10-lock-ssh.sh "systemctl disable --now ssh"
+expect 10-lock-ssh.sh "ufw delete allow in proto tcp from 192.168.0.0/16 to any port 22"
 expect 03-remote.sh "--accept-dns=false"
 expect 05-browser.sh "--headless"
 expect 05-browser.sh "HOME=/home/grandma"

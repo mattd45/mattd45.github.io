@@ -16,6 +16,12 @@ See the plan (`docs/superpowers/plans/2026-11-03-secure-senior-workstation.md`) 
 - [ ] Task 8: identify the printer (make/model, `lsusb`, `driverless`, `lpinfo -v`) and pick the driver per spec 6.7; plug in her mouse, keyboard and printer, then run `provision.sh --only 08`; `verify --only 08,09`; printed test page; a spare USB stick must not mount; an unknown USB mouse must be blocked and the shell must toast "A new device was blocked" (the `usbguard watch` output format is from memory: check `usb_blocked_flag` fires). Admin recovery: `usbguard list-devices -b`, `usbguard allow-device <id> -p`. Replacing her mouse later means re-running step 08 with it plugged in.
 - [ ] Task 9: create a healthchecks.io check (5-minute period, ~15-minute grace, email to the admin) and put its URL in `config.env`; `verify --only 10`; `senior-laptop-alert "test"` reaches the admin; Wi-Fi off for 15 minutes raises the alert and turning it back on clears it; confirm a stopped `clamav-daemon` triggers an OnFailure alert.
 
+## Bring-up log (laptop-bringup branch)
+- Install: Debian 13 (trixie) netinst, UEFI, no desktop (standard utilities + SSH server), btrfs root with `@home` mounted at /home, no swap partition, no disk encryption (TPM spike skipped by ruling), locale en_GB, keyboard gb, user `admin`, root locked.
+- Hardware (fill in after install): model `sudo dmidecode -s system-product-name` / `-s system-version`; RAM `free -m`; CPU `lscpu`; Wi-Fi `lspci -nnk | grep -A3 Network`. Kernel/OS: `uname -r`, `/etc/os-release`.
+- SSH from the desktop: key `~/.ssh/id_ed25519_senior_laptop` (dedicated; password login off once the key is in).
+- SSH stays on until `provision.sh --only 10`; see decisions.md B1. Conservation Mode: check `cat /sys/bus/platform/drivers/ideapad_acpi/VPC2004:00/conservation_mode` is 1 after reboot.
+
 ## Order of work
 Buy and inspect (Task 1) -> install Debian, set BIOS password -> `provision.sh` (scripts 01-09) -> `verify/run.sh` -> sign in and tune the allow-list (Task 5) -> printer and USBGuard (Task 8, with her devices plugged in) -> audit (below) -> usability test (below) -> delivery (below).
 
