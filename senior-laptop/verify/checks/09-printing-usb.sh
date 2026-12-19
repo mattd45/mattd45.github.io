@@ -3,7 +3,11 @@
 # Manual: a printed test page, a spare USB stick that does not mount, an unknown mouse that is blocked.
 set -eu
 name="${PRINTER_NAME:-Home-Printer}"
-lpstat -d | grep -q "$name"
+# Bench build with the printer elsewhere (NO_PRINTER=1 in config.env): no queue to check yet.
+CFG="$(dirname "$0")/../../config.env"
+# shellcheck source=/dev/null
+[ -f "$CFG" ] && . "$CFG"
+if [ "${NO_PRINTER:-0}" != 1 ]; then lpstat -d | grep -q "$name"; fi
 if id -nG grandma | tr ' ' '\n' | grep -qx lpadmin; then echo "grandma can administer printers"; exit 1; fi
 if runuser -u grandma -- lpadmin -p check-queue -E -v file:/dev/null >/dev/null 2>&1; then echo "grandma added a printer"; exit 1; fi
 if systemctl is-active --quiet cups-browsed; then echo "cups-browsed is running"; exit 1; fi
