@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Task 8: CUPS (admin-only) with her USB printer, and USBGuard allowing only her devices.
-# Plug in her mouse, keyboard and printer BEFORE running this: USBGuard learns them now.
+# Plug in any external mouse/keyboard (and the printer, unless NO_PRINTER=1) BEFORE running this: USBGuard learns them now.
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -15,13 +15,18 @@ run_ok gpasswd -d grandma lpadmin
 run_ok usermod -aG lpadmin admin
 
 # The queue: driverless where the printer supports it (plan Task 8 step 1 picks the driver otherwise).
-uri="${PRINTER_URI:-}"
-if [ -z "$uri" ] && [ "$DRY_RUN" != 1 ]; then uri="$(driverless 2>/dev/null | head -n1 || true)"; fi
-if [ -z "$uri" ] && [ "$DRY_RUN" != 1 ]; then
-  echo "No printer found. Plug it in, or set PRINTER_URI in config.env (runbook Task 8 step 1)." >&2; exit 1
+# NO_PRINTER=1 (config.env) skips it: the printer may be at her house. Re-run `--only 08` there with it plugged in.
+if [ "${NO_PRINTER:-0}" = 1 ]; then
+  log "NO_PRINTER=1: skipping the printer queue; re-run provision.sh --only 08 with the printer plugged in"
+else
+  uri="${PRINTER_URI:-}"
+  if [ -z "$uri" ] && [ "$DRY_RUN" != 1 ]; then uri="$(driverless 2>/dev/null | head -n1 || true)"; fi
+  if [ -z "$uri" ] && [ "$DRY_RUN" != 1 ]; then
+    echo "No printer found. Plug it in, set PRINTER_URI, or set NO_PRINTER=1 in config.env (runbook Task 8 step 1)." >&2; exit 1
+  fi
+  run lpadmin -p "$name" -E -v "${uri:-ipp://localhost:60000/ipp/print}" -m everywhere
+  run lpoptions -d "$name"
 fi
-run lpadmin -p "$name" -E -v "${uri:-ipp://localhost:60000/ipp/print}" -m everywhere
-run lpoptions -d "$name"
 
 # USBGuard: allow what is plugged in now if it is a mouse, keyboard, printer or hub; block the rest.
 run install -d -m 0755 /opt/senior-laptop/scripts
@@ -31,7 +36,8 @@ if [ "$DRY_RUN" = 1 ]; then
 else
   rules="$(usbguard generate-policy -P | python3 "$KIT/scripts/usbguard_tools.py" filter)"
   inputs="$(printf '%s\n' "$rules" | python3 "$KIT/scripts/usbguard_tools.py" count)"
-  [ "$inputs" -ge 1 ] || { echo "No mouse or keyboard found among USB devices; plug them in first." >&2; exit 1; }
+  # A laptop's own keyboard and touchpad are not USB: zero USB input devices is normal, not an error.
+  [ "$inputs" -ge 1 ] || log "no USB mouse or keyboard plugged in; only built-in input works until you re-run this with one"
   printf '%s\n' "$rules" | write_file /etc/usbguard/rules.conf 0600
 fi
 for kv in ImplicitPolicyTarget=block PresentDevicePolicy=apply-policy InsertedDevicePolicy=apply-policy; do

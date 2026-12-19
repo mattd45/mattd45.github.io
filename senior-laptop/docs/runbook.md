@@ -22,6 +22,9 @@ See the plan (`docs/superpowers/plans/2026-11-03-secure-senior-workstation.md`) 
 - SSH from the desktop: key `~/.ssh/id_ed25519_senior_laptop` (dedicated; password login off once the key is in).
 - SSH stays on until `provision.sh --only 10`; see decisions.md B1. Conservation Mode: check `cat /sys/bus/platform/drivers/ideapad_acpi/VPC2004:00/conservation_mode` is 1 after reboot.
 
+- Tests on the hardened laptop: `/tmp` is noexec after script 04, so run `TMPDIR=/var/tmp/pt python3 -m pytest` (create it 1777) or six tests that run fake scripts fail. Run the kit as `bash provision.sh` / `bash verify/run.sh` (the `/home` mount is noexec).
+- Bench vs her house: bench has NO_PRINTER=1 and no WIFI_SSID; at her house set WIFI_SSID/PSK, plug the printer in, set NO_PRINTER=0 and re-run `provision.sh --only 02,08`.
+
 ## Order of work
 Buy and inspect (Task 1) -> install Debian, set BIOS password -> `provision.sh` (scripts 01-09) -> `verify/run.sh` -> sign in and tune the allow-list (Task 5) -> printer and USBGuard (Task 8, with her devices plugged in) -> audit (below) -> usability test (below) -> delivery (below).
 

@@ -33,6 +33,11 @@ expect 06-airlock.sh "AlertExceedsMax yes"
 expect 06-airlock.sh "clamdscan --ping"                # clamd needs ~1 min to load signatures before it answers
 expect 06-airlock.sh "wait for ClamAV signatures"   # clamd is skipped at install if signatures are not there yet
 expect 08-printing-usb.sh "generate-policy -P"
+# A laptop has built-in input and her printer may be somewhere else: script 08 must not abort for those.
+out="$(NO_PRINTER=1 DRY_RUN=1 SENIOR_LAPTOP_DIR="$HERE" bash "$HERE/scripts/08-printing-usb.sh" 2>&1)"
+grep -q "skipping the printer queue" <<<"$out" || bad "08 with NO_PRINTER=1 should skip the printer queue"
+! grep -q "lpadmin -p" <<<"$out" || bad "08 with NO_PRINTER=1 must not create a queue"
+! grep -q "plug them in first" "$HERE/scripts/08-printing-usb.sh" || bad "08 must not abort when no USB mouse/keyboard is present (laptops have built-in ones)"
 expect 09-updates-monitoring.sh "chgrp airlock /etc/senior-laptop-monitor.env"
 
 [ $fail -eq 0 ] && echo "provision selftest OK"
