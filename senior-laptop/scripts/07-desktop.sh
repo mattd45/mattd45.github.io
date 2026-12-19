@@ -9,7 +9,7 @@ require_root
 run_ok apt-get purge -y foot xterm lxterminal x11-xserver-utils
 
 # No virtual consoles to log in on.
-for n in 2 3 4 5 6; do run systemctl mask "getty@tty${n}.service"; done
+for n in 1 2 3 4 5 6; do run systemctl mask "getty@tty${n}.service"; done   # tty1 too: greetd runs on vt 1 and a getty there kills sway
 run systemctl mask autovt@.service
 write_file /etc/systemd/logind.conf.d/10-senior.conf 0644 <<'CONF'
 [Login]
