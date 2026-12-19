@@ -31,4 +31,20 @@ for p in slab_nomerge init_on_alloc=1 init_on_free=1 page_alloc.shuffle=1 random
 done
 run update-grub
 run systemctl enable --now apparmor
+
+# Lynis hygiene: audit tools (lynis is needed by verify 99), accounting, package integrity, banners, umask.
+run apt-get install -y lynis debsums apt-show-versions acct sysstat libpam-tmpdir
+run_ok systemctl enable --now acct sysstat
+for f in /etc/issue /etc/issue.net; do
+  write_file "$f" 0644 <<'BANNER'
+Authorised use only. This computer is monitored.
+BANNER
+done
+login_defs_set() {  # KEY VALUE: set a space-separated /etc/login.defs setting once
+  if [ "$DRY_RUN" = 1 ]; then echo "+ login.defs $1 $2"; return 0; fi
+  if grep -q "^$1[[:space:]]" /etc/login.defs; then sed -i "s|^$1[[:space:]].*|$1 $2|" /etc/login.defs; else printf '%s %s\n' "$1" "$2" >>/etc/login.defs; fi
+}
+login_defs_set UMASK 027
+login_defs_set SHA_CRYPT_MIN_ROUNDS 5000
+login_defs_set SHA_CRYPT_MAX_ROUNDS 5000
 log "done (reboot to apply boot parameters and mounts)"
