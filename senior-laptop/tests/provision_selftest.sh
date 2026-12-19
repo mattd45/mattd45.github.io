@@ -16,6 +16,9 @@ expect 01-base.sh "enable --now snapper-cleanup.timer"
 grep -q -- "--cleanup-algorithm number" "$HERE/scripts/01-base.sh" || bad "snapshots must carry a cleanup algorithm"
 # SSH stays on while we provision over it; only 10-lock-ssh.sh turns it off (decisions.md).
 refuse 01-base.sh "disable --now ssh"
+# greetd must start exactly ONE sway: an [initial_session] plus [default_session] started two (the first exits
+# after ~5s, its shell loop survives) and she got two Home windows side by side.
+! grep -q "^\[initial_session\]" "$HERE/scripts/01-base.sh" || bad "01-base.sh must not define greetd [initial_session] (starts a second sway)"
 expect 01-base.sh "write /etc/systemd/system/conservation-mode.service"
 expect 01-base.sh "enable --now conservation-mode.service"
 expect 02-network.sh "ufw allow in proto tcp from 192.168.0.0/16 to any port 22"

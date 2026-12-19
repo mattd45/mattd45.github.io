@@ -39,16 +39,13 @@ UNIT
 run systemctl daemon-reload
 run systemctl enable --now conservation-mode.service
 
-# Auto-login straight to the shell: no login screen.
+# Auto-login straight to the shell: no login screen. ONE session only (default_session): adding an
+# [initial_session] as well started two sways and two Home windows (decisions.md).
 write_file /etc/greetd/config.toml 0644 <<'TOML'
 [terminal]
 vt = 1
 
 [default_session]
-command = "sway --config /opt/senior-laptop/shell/sway.conf"
-user = "grandma"
-
-[initial_session]
 command = "sway --config /opt/senior-laptop/shell/sway.conf"
 user = "grandma"
 TOML
