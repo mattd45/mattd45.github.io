@@ -32,6 +32,7 @@ else
   echo 'AlertExceedsMax yes' >>/etc/clamav/clamd.conf
 fi
 run systemctl enable --now clamav-freshclam
+run_ok systemctl mask clamav-freshclam-once.timer clamav-freshclam-once.service   # fails at every boot (log lock race); the daemon updates
 # clamd is skipped by systemd (unmet condition) until signatures exist, and nothing retries it:
 # wait for freshclam's first download, then start the scanner.
 if [ "$DRY_RUN" = 1 ]; then

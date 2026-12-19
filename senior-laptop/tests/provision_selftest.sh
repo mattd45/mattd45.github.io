@@ -33,6 +33,7 @@ expect 03-remote.sh "--accept-dns=false"
 expect 05-browser.sh "--headless"
 expect 05-browser.sh "HOME=/home/grandma"
 expect 06-airlock.sh "AlertExceedsMax yes"
+expect 06-airlock.sh "mask clamav-freshclam-once"          # fails at every boot (log lock race); the freshclam daemon already updates
 expect 06-airlock.sh "clamdscan --ping"                # clamd needs ~1 min to load signatures before it answers
 expect 06-airlock.sh "wait for ClamAV signatures"   # clamd is skipped at install if signatures are not there yet
 expect 08-printing-usb.sh "generate-policy -P"
