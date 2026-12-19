@@ -32,7 +32,7 @@ done
 run update-grub
 run systemctl enable --now apparmor
 
-# Lynis hygiene: audit tools (lynis is needed by verify 99), accounting, package integrity, banners, umask.
+# Lynis hygiene: audit tools (lynis is needed by verify 99), accounting, package integrity, banners (NOT umask 027: it breaks the airlock).
 run apt-get install -y lynis debsums apt-show-versions acct sysstat libpam-tmpdir
 run_ok systemctl enable --now acct sysstat
 for f in /etc/issue /etc/issue.net; do
@@ -44,7 +44,6 @@ login_defs_set() {  # KEY VALUE: set a space-separated /etc/login.defs setting o
   if [ "$DRY_RUN" = 1 ]; then echo "+ login.defs $1 $2"; return 0; fi
   if grep -q "^$1[[:space:]]" /etc/login.defs; then sed -i "s|^$1[[:space:]].*|$1 $2|" /etc/login.defs; else printf '%s %s\n' "$1" "$2" >>/etc/login.defs; fi
 }
-login_defs_set UMASK 027
 login_defs_set SHA_CRYPT_MIN_ROUNDS 5000
 login_defs_set SHA_CRYPT_MAX_ROUNDS 5000
 log "done (reboot to apply boot parameters and mounts)"
