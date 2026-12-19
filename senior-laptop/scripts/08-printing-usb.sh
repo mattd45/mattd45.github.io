@@ -57,4 +57,6 @@ WantedBy=multi-user.target
 UNIT
 run systemctl daemon-reload
 run systemctl enable --now usbguard usb-blocked-flag
+run systemctl restart usbguard   # it was started (installed) before rules.conf existed, and a re-run changes the rules
+run systemctl restart usb-blocked-flag
 log "done. Admin recovery: usbguard list-devices -b ; usbguard allow-device <id> -p"

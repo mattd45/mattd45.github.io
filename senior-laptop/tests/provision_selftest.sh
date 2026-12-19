@@ -33,6 +33,7 @@ expect 06-airlock.sh "AlertExceedsMax yes"
 expect 06-airlock.sh "clamdscan --ping"                # clamd needs ~1 min to load signatures before it answers
 expect 06-airlock.sh "wait for ClamAV signatures"   # clamd is skipped at install if signatures are not there yet
 expect 08-printing-usb.sh "generate-policy -P"
+expect 08-printing-usb.sh "systemctl restart usbguard"      # the daemon starts before the rules exist; it must reload them
 # A laptop has built-in input and her printer may be somewhere else: script 08 must not abort for those.
 out="$(NO_PRINTER=1 DRY_RUN=1 SENIOR_LAPTOP_DIR="$HERE" bash "$HERE/scripts/08-printing-usb.sh" 2>&1)"
 grep -q "skipping the printer queue" <<<"$out" || bad "08 with NO_PRINTER=1 should skip the printer queue"
