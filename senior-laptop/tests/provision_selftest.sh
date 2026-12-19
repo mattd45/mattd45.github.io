@@ -36,6 +36,8 @@ expect 03-remote.sh "--accept-dns=false"
 # needed by verify/checks/99-acceptance.sh.
 expect 04-hardening.sh "apt-get install -y lynis debsums apt-show-versions acct sysstat libpam-tmpdir"
 expect 04-hardening.sh "write /etc/issue.net"
+expect 04-hardening.sh "systemd-tmpfiles --create"   # a re-run of 04 remounts quarantine; tmpfiles restores airlock:grandma 0730
+grep -q "quarantine tmpfs size=512M,mode=0730" "$HERE/hardening/fstab-mounts.txt" || bad "quarantine tmpfs must be mode 0730 (she drops files in, cannot list)"
 # NOT umask 027: files she creates (downloads in quarantine) must stay readable by the airlock user (verify 06 caught it).
 refuse 04-hardening.sh "login.defs UMASK 027"
 expect 05-browser.sh "--headless"

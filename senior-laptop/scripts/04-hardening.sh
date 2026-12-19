@@ -24,6 +24,7 @@ else
   mv /etc/fstab.new /etc/fstab
 fi
 run systemctl daemon-reload
+run_ok systemd-tmpfiles --create   # restores quarantine to airlock:grandma 0730 after a re-run (see 06)
 
 # Boot parameters (Kicksecure-style) and AppArmor.
 for p in slab_nomerge init_on_alloc=1 init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on vsyscall=none debugfs=off apparmor=1 security=apparmor; do
