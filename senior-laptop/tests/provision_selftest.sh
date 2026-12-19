@@ -30,6 +30,7 @@ expect 03-remote.sh "--accept-dns=false"
 expect 05-browser.sh "--headless"
 expect 05-browser.sh "HOME=/home/grandma"
 expect 06-airlock.sh "AlertExceedsMax yes"
+expect 06-airlock.sh "wait for ClamAV signatures"   # clamd is skipped at install if signatures are not there yet
 expect 08-printing-usb.sh "generate-policy -P"
 expect 09-updates-monitoring.sh "chgrp airlock /etc/senior-laptop-monitor.env"
 

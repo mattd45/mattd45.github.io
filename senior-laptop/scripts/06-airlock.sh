@@ -31,8 +31,19 @@ elif grep -q '^AlertExceedsMax' /etc/clamav/clamd.conf; then
 else
   echo 'AlertExceedsMax yes' >>/etc/clamav/clamd.conf
 fi
-run systemctl enable --now clamav-freshclam clamav-daemon
-run_ok systemctl restart clamav-daemon
+run systemctl enable --now clamav-freshclam
+# clamd is skipped by systemd (unmet condition) until signatures exist, and nothing retries it:
+# wait for freshclam's first download, then start the scanner.
+if [ "$DRY_RUN" = 1 ]; then
+  echo "+ wait for ClamAV signatures"
+else
+  for _ in $(seq 1 90); do
+    compgen -G '/var/lib/clamav/main.c[lv]d' >/dev/null && compgen -G '/var/lib/clamav/daily.c[lv]d' >/dev/null && break
+    sleep 2
+  done
+fi
+run systemctl enable clamav-daemon
+run systemctl restart clamav-daemon
 run systemctl daemon-reload
 run systemctl enable --now airlock.service
 
