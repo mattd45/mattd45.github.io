@@ -156,6 +156,21 @@ def test_scan_maps_clamdscan_exit_codes(tmp_path, code, name):
     assert a.scan(f, clamdscan=fake_clamdscan(tmp_path, code)) == getattr(a.Verdict, name)
 
 
+def test_scan_streams_the_file_instead_of_passing_a_file_descriptor(tmp_path):
+    """--fdpass fails ("Not a regular file") inside the service's mount namespace (ProtectSystem,
+    PrivateTmp...), so every download was held on the first device run. --stream works there."""
+    a = al()
+    log = tmp_path / "args.txt"
+    script = tmp_path / "clamdscan-args"
+    script.write_text(f'#!/bin/sh\necho "$@" > {log}\nexit 0\n')
+    script.chmod(0o755)
+    f = tmp_path / "x.pdf"
+    f.write_bytes(PDF)
+    assert a.scan(f, clamdscan=str(script)) == a.Verdict.CLEAN
+    args = log.read_text().split()
+    assert "--stream" in args and "--fdpass" not in args
+
+
 def test_scan_with_missing_scanner_is_scan_error(tmp_path):
     a = al()
     f = tmp_path / "f.txt"; f.write_text("x")

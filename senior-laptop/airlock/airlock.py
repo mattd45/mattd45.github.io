@@ -74,7 +74,7 @@ def scan(path: Path, clamdscan: str | None = None, clamav_dir: Path | None = Non
         return Verdict.SCAN_ERROR
     clamdscan = clamdscan or os.environ.get("AIRLOCK_CLAMDSCAN", "clamdscan")
     try:
-        rc = subprocess.run([clamdscan, "--fdpass", "--no-summary", str(path)],
+        rc = subprocess.run([clamdscan, "--stream", "--no-summary", str(path)],
                             capture_output=True, timeout=120).returncode
     except (OSError, subprocess.SubprocessError):
         return Verdict.SCAN_ERROR
