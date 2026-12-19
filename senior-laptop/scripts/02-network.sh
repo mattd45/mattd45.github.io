@@ -13,8 +13,11 @@ write_file /etc/systemd/resolved.conf.d/10-quad9.conf 0644 <<'CONF'
 DNS=9.9.9.9 149.112.112.112
 FallbackDNS=
 DNSOverTLS=opportunistic
+LLMNR=no
+MulticastDNS=no
 CONF
-run systemctl enable --now systemd-resolved
+run systemctl enable systemd-resolved
+run systemctl restart systemd-resolved   # a first start right after install can hang on D-Bus activation
 
 # Saved Wi-Fi: her home network, plus the admin's phone hotspot as a fallback, so the laptop can
 # still reach Tailscale if her Wi-Fi fails on delivery day (turn the hotspot on, fix hers remotely).
@@ -39,9 +42,11 @@ psk=${psk}
 
 [ipv4]
 method=auto
+ignore-auto-dns=true
 
 [ipv6]
 method=auto
+ignore-auto-dns=true
 CONN
 }
 if [ -n "${WIFI_SSID:-}" ]; then add_wifi "$WIFI_SSID" "${WIFI_PSK:-}" home-wifi 10; else log "WIFI_SSID not set; skipping home Wi-Fi"; fi
