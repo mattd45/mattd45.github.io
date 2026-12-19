@@ -44,6 +44,7 @@ else
 fi
 run systemctl enable clamav-daemon
 run systemctl restart clamav-daemon
+run_ok clamdscan --ping 90:2   # clamd needs about a minute to load signatures before it answers
 run systemctl daemon-reload
 run systemctl enable --now airlock.service
 
