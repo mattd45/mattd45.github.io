@@ -99,3 +99,8 @@ Email, Facebook and Word show simplified Gmail / Facebook / Google Docs marks (d
 committed as PNGs in shell/icons; nothing downloaded). The Email card has two buttons, "Email 1" and
 "Email 2", opening Gmail /mail/u/0/ and /mail/u/1/ in the same Google profile, so both accounts must be signed
 in there once. Other tiles still say "Open".
+
+### B9 — Colours changed to navy, yellow and green
+Margaret's favourite colours are blue and green. Home is now navy (#0B2545) with white cards, green edges,
+yellow greeting and yellow bottom-bar buttons. Supersedes the stone/chestnut palette in B6; sizes and the
+7:1 contrast rule are unchanged and tested.

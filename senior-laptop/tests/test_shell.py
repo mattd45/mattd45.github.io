@@ -239,13 +239,15 @@ def _contrast(a, b):
     return (hi + 0.05) / (lo + 0.05)
 
 
-def test_theme_uses_the_hearthos_palette_with_readable_contrast():
+def test_theme_uses_the_navy_green_yellow_palette_with_readable_contrast():
     css = (SHELL / "theme.css").read_text().lower()
-    for token in ("#f5f3ef", "#ffffff", "#7c2d12", "#1b1c1a", "#c8c6c3", "#93000a"):
+    for token in ("#0b2545", "#ffd166", "#14532d", "#fff3c4", "#93000a", "#ffffff"):
         assert token in css, token
-    assert "#0b5cad" not in css, "old blue theme left behind"
-    for fg, bg in (("#1b1c1a", "#f5f3ef"), ("#1b1c1a", "#ffffff"), ("#7c2d12", "#ffffff"),
-                   ("#ffffff", "#93000a"), ("#ffffff", "#7c2d12"), ("#3a0b00", "#ffdbd0")):
+    for old in ("#0b5cad", "#7c2d12", "#f5f3ef"):
+        assert old not in css, f"old colour {old} left behind"
+    for fg, bg in (("#ffffff", "#0b2545"), ("#ffd166", "#0b2545"), ("#0b2545", "#ffffff"),
+                   ("#14532d", "#ffffff"), ("#0b2545", "#ffd166"), ("#0b2545", "#fff3c4"),
+                   ("#14532d", "#dcfce7"), ("#ffffff", "#93000a"), ("#0b2545", "#dce9fa")):
         assert _contrast(fg, bg) >= 7, (fg, bg, _contrast(fg, bg))
 
 
