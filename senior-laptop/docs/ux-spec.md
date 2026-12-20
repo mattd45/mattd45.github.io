@@ -11,7 +11,7 @@
 
 ## Home
 Greeting with her name ("Good morning, {HER_NAME}"), date and time in large type, five tiles (picture + label):
-1. Email  2. Facebook  3. Write a Letter  4. My Downloads  5. Help
+1. Email  2. Facebook  3. Word  4. My Downloads  5. Help
 and a "Turn off" button.
 
 ## Bottom bar (always visible, like the Windows taskbar)

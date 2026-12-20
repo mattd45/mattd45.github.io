@@ -87,3 +87,9 @@ come from the Stitch project. Kept from the spec (not from the design): the five
 the Home/Back/Print/Volume/Help bar, no invented badges, no video-call button, text >= 28px,
 buttons >= 72px, contrast >= 7:1 (tests enforce it). Outfit/Commissioner are used only if installed;
 nothing is fetched from the web, so the fallback is DejaVu Sans.
+
+### B7 — "Word" tile and a looser Google allow-list
+"Write a Letter" is now just "Word" (less patronising; same Google Docs target). Gmail was showing the
+blocked page because it loads from many Google hosts, so all of google.com / google.co.uk / gmail.com
+is allowed. Cost: Google Search and other Google sites are now reachable (www.google.com already was).
+Facebook is unchanged.

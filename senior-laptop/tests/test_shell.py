@@ -19,15 +19,15 @@ def mod(name):
 # ---- tiles ----
 def test_tiles_are_exactly_the_five_in_order():
     tiles = mod("core").load_tiles(SHELL / "tiles.json")
-    assert [t.label for t in tiles] == ["Email", "Facebook", "Write a Letter", "My Downloads", "Help"]
+    assert [t.label for t in tiles] == ["Email", "Facebook", "Word", "My Downloads", "Help"]
     assert all(t.command and t.icon for t in tiles)
 
 
 def test_email_and_letter_share_the_google_profile_and_facebook_has_its_own():
     cmds = {t.label: t.command for t in mod("core").load_tiles(SHELL / "tiles.json")}
-    assert "google" in cmds["Email"] and "google" in cmds["Write a Letter"]
+    assert "google" in cmds["Email"] and "google" in cmds["Word"]
     assert "facebook" in cmds["Facebook"] and "google" not in cmds["Facebook"]
-    assert all("--kiosk" in cmds[k] for k in ("Email", "Facebook", "Write a Letter"))
+    assert all("--kiosk" in cmds[k] for k in ("Email", "Facebook", "Word"))
 
 
 # ---- click debounce ----

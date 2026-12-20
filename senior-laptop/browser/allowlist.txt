@@ -16,6 +16,12 @@ gds.google.com
 *.gstatic.com
 *.googleusercontent.com
 *.googleapis.com
+# Whole of Google (decisions B7: Gmail pulled in too many hosts for a short list)
+google.com
+*.google.com
+*.google.co.uk
+*.gmail.com
+*.ggpht.com
 # Facebook
 facebook.com
 *.facebook.com

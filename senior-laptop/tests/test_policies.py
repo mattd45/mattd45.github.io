@@ -119,3 +119,9 @@ def test_allowlist_covers_the_google_sign_in_and_facebook_extras():
     for needed in ("accounts.youtube.com", "www.google.com", "consent.google.com",
                    "myaccount.google.com", "ogs.google.com", "*.fbsbx.com"):
         assert needed in domains, needed
+
+
+def test_allowlist_lets_all_of_gmail_and_google_load():
+    domains = seed_allowlist()
+    for needed in ("google.com", "*.google.com", "*.google.co.uk", "*.gmail.com", "*.ggpht.com"):
+        assert needed in domains, needed
