@@ -93,3 +93,9 @@ nothing is fetched from the web, so the fallback is DejaVu Sans.
 blocked page because it loads from many Google hosts, so all of google.com / google.co.uk / gmail.com
 is allowed. Cost: Google Search and other Google sites are now reachable (www.google.com already was).
 Facebook is unchanged.
+
+### B8 — Logos on the tiles and two email accounts
+Email, Facebook and Word show simplified Gmail / Facebook / Google Docs marks (drawn by tools/make_icons.py,
+committed as PNGs in shell/icons; nothing downloaded). The Email card has two buttons, "Email 1" and
+"Email 2", opening Gmail /mail/u/0/ and /mail/u/1/ in the same Google profile, so both accounts must be signed
+in there once. Other tiles still say "Open".

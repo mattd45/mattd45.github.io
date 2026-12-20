@@ -253,3 +253,27 @@ def test_theme_styles_the_home_header_cards_and_footer():
     css = (SHELL / "theme.css").read_text()
     for selector in (".clock-big", ".greeting", ".card", ".card-title", ".icon-chip", ".bar", ".danger"):
         assert selector in css, selector
+
+
+# ---- logos and two email accounts (decisions B8) ----
+def test_email_offers_two_accounts_and_both_open_the_google_profile():
+    email = {t.label: t for t in mod("core").load_tiles(SHELL / "tiles.json")}["Email"]
+    assert [a.label for a in email.accounts] == ["Email 1", "Email 2"]
+    for index, account in enumerate(email.accounts):
+        assert "google" in account.command and "--kiosk" in account.command
+        assert f"/mail/u/{index}/" in account.command[-1]
+    assert email.command == email.accounts[0].command
+
+
+def test_other_tiles_have_no_accounts():
+    tiles = {t.label: t for t in mod("core").load_tiles(SHELL / "tiles.json")}
+    assert all(not tiles[k].accounts for k in ("Facebook", "Word", "My Downloads", "Help"))
+
+
+def test_logo_images_exist_for_email_facebook_and_word():
+    tiles = {t.label: t for t in mod("core").load_tiles(SHELL / "tiles.json")}
+    for label in ("Email", "Facebook", "Word"):
+        image = tiles[label].image
+        assert image and (SHELL / image).is_file(), (label, image)
+        assert (SHELL / image).read_bytes()[:4] == b"\x89PNG"
+    assert tiles["Help"].image is None

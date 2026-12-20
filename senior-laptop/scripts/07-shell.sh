@@ -13,6 +13,10 @@ run install -d -m 0755 /opt/senior-laptop/shell
 for f in core.py messages.py copydeck.py shell.py tiles.json theme.css sway.conf; do
   run install -m 0644 -o root -g root "$KIT/shell/$f" "/opt/senior-laptop/shell/$f"
 done
+run install -d -m 0755 /opt/senior-laptop/shell/icons
+for f in facebook.png gmail.png docs.png; do
+  run install -m 0644 -o root -g root "$KIT/shell/icons/$f" "/opt/senior-laptop/shell/icons/$f"
+done
 
 # Non-secret settings the shell shows (name, phone, her name).
 write_file /etc/senior-laptop.env 0644 <<ENV

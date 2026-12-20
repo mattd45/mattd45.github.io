@@ -1,12 +1,79 @@
 [
-  {"label": "Email", "icon": "✉️",
-   "command": ["firefox-esr", "--no-remote", "--kiosk", "-P", "google", "https://mail.google.com/"]},
-  {"label": "Facebook", "icon": "👨‍👩‍👧",
-   "command": ["firefox-esr", "--no-remote", "--kiosk", "-P", "facebook", "https://www.facebook.com/"]},
-  {"label": "Word", "icon": "✍️",
-   "command": ["firefox-esr", "--no-remote", "--kiosk", "-P", "google", "https://docs.google.com/document/"]},
-  {"label": "My Downloads", "icon": "📁",
-   "command": ["internal:downloads"]},
-  {"label": "Help", "icon": "📞",
-   "command": ["internal:help"]}
+  {
+    "label": "Email",
+    "icon": "✉️",
+    "image": "icons/gmail.png",
+    "command": [
+      "firefox-esr",
+      "--no-remote",
+      "--kiosk",
+      "-P",
+      "google",
+      "https://mail.google.com/mail/u/0/"
+    ],
+    "accounts": [
+      {
+        "label": "Email 1",
+        "command": [
+          "firefox-esr",
+          "--no-remote",
+          "--kiosk",
+          "-P",
+          "google",
+          "https://mail.google.com/mail/u/0/"
+        ]
+      },
+      {
+        "label": "Email 2",
+        "command": [
+          "firefox-esr",
+          "--no-remote",
+          "--kiosk",
+          "-P",
+          "google",
+          "https://mail.google.com/mail/u/1/"
+        ]
+      }
+    ]
+  },
+  {
+    "label": "Facebook",
+    "icon": "👨‍👩‍👧",
+    "image": "icons/facebook.png",
+    "command": [
+      "firefox-esr",
+      "--no-remote",
+      "--kiosk",
+      "-P",
+      "facebook",
+      "https://www.facebook.com/"
+    ]
+  },
+  {
+    "label": "Word",
+    "icon": "✍️",
+    "image": "icons/docs.png",
+    "command": [
+      "firefox-esr",
+      "--no-remote",
+      "--kiosk",
+      "-P",
+      "google",
+      "https://docs.google.com/document/"
+    ]
+  },
+  {
+    "label": "My Downloads",
+    "icon": "📁",
+    "command": [
+      "internal:downloads"
+    ]
+  },
+  {
+    "label": "Help",
+    "icon": "📞",
+    "command": [
+      "internal:help"
+    ]
+  }
 ]

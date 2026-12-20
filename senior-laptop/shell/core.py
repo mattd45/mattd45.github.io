@@ -12,14 +12,26 @@ from copydeck import text
 
 
 @dataclass(frozen=True)
+class Account:
+    label: str
+    command: list[str]
+
+
+@dataclass(frozen=True)
 class Tile:
     label: str
     command: list[str]
     icon: str
+    image: str | None = None            # logo PNG, relative to the shell folder
+    accounts: tuple[Account, ...] = ()  # when set, the card shows one button per account
 
 
 def load_tiles(path: Path) -> list[Tile]:
-    return [Tile(t["label"], list(t["command"]), t["icon"]) for t in json.loads(Path(path).read_text())]
+    tiles = []
+    for t in json.loads(Path(path).read_text(encoding="utf-8")):
+        accounts = tuple(Account(a["label"], list(a["command"])) for a in t.get("accounts", []))
+        tiles.append(Tile(t["label"], list(t["command"]), t["icon"], t.get("image"), accounts))
+    return tiles
 
 
 class ClickDebouncer:

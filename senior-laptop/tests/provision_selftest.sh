@@ -10,6 +10,7 @@ refuse() { ! dry "$1" | grep -qF -- "$2" || bad "$1 must not do: $2"; }
 
 # greetd runs on vt 1; an enabled getty@tty1 grabs that VT and kills sway ~5s after boot (found on the laptop).
 expect 07-desktop.sh "systemctl mask getty@tty1.service"
+expect 07-shell.sh "/opt/senior-laptop/shell/icons/gmail.png"
 expect 01-base.sh "chmod 0711 /home/grandma"                       # airlock must be able to reach ~/Downloads
 expect 01-base.sh "chmod 0700 /home/admin"
 expect 01-base.sh "write /etc/systemd/system/apt-daily.timer.d/10-senior.conf"

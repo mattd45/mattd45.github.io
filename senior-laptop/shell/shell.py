@@ -19,7 +19,7 @@ import gi  # noqa: E402
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 gi.require_version("GtkLayerShell", "0.1")
-from gi.repository import Gdk, GLib, Gtk, GtkLayerShell, Pango  # noqa: E402
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, GtkLayerShell, Pango  # noqa: E402
 
 import core  # noqa: E402
 import messages  # noqa: E402
@@ -97,26 +97,47 @@ class Shell:
         box.get_style_context().add_class("page")
         return box
 
-    def _card(self, index, tile):
-        """One big white card: coloured icon square, the name, and 'Open'."""
-        button = Gtk.Button()
-        button.get_style_context().add_class("card")
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
-        chip = Gtk.Label(label=tile.icon)
-        chip.set_halign(Gtk.Align.START)
+    def _chip(self, index, tile):
+        """The icon square: the real logo if the tile has one, otherwise the emoji."""
+        chip = Gtk.Box(halign=Gtk.Align.START)
         for name in ("icon-chip", f"chip-{index % 5}"):
             chip.get_style_context().add_class(name)
+        if tile.image:
+            logo = Gtk.Image.new_from_pixbuf(
+                GdkPixbuf.Pixbuf.new_from_file_at_size(str(HERE / tile.image), 96, 96))
+        else:
+            logo = Gtk.Label(label=tile.icon)
+            logo.get_style_context().add_class("icon-emoji")
+        chip.set_center_widget(logo)
+        return chip
+
+    def _card(self, index, tile):
+        """One big white card: icon square, the name, and 'Open' (or one button per account)."""
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         title = Gtk.Label(label=tile.label, xalign=0)
         title.set_line_wrap(True)
         title.get_style_context().add_class("card-title")
+        box.pack_start(self._chip(index, tile), False, False, 0)
+        box.pack_start(title, True, True, 0)
+        if tile.accounts:
+            for account in tile.accounts:
+                pick = big_button(account.label, "account")
+                pick.connect("clicked", lambda _b, a=account: self._on_account(a))
+                box.pack_end(pick, False, False, 0)
+            box.get_style_context().add_class("card")
+            return box
         opener = Gtk.Label(label="Open  \u2192", xalign=0)
         opener.get_style_context().add_class("card-open")
-        box.pack_start(chip, False, False, 0)
-        box.pack_start(title, True, True, 0)
         box.pack_end(opener, False, False, 0)
+        button = Gtk.Button()
+        button.get_style_context().add_class("card")
         button.add(box)
         button.connect("clicked", self._on_tile, tile)
         return button
+
+    def _on_account(self, account):
+        if self._click_ok():
+            self.launch(account.command)
 
     def _build_home(self):
         page = self._page()

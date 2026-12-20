@@ -15,6 +15,7 @@ window, .page { background-color: #f5f3ef; color: #1b1c1a; font-size: 28px; }
 .card:hover, .card:focus { background: #ffdbd0; border-color: #7c2d12; }
 .card-title { font-family: "Outfit", "DejaVu Sans", sans-serif; font-size: 40px; font-weight: bold; color: #1b1c1a; }
 .card-open { font-size: 28px; font-weight: bold; color: #7c2d12; }
+.icon-emoji { font-size: 64px; }
 .icon-chip { font-size: 64px; min-width: 112px; min-height: 112px; border-radius: 24px; }
 .chip-0 { background: #ffdbd0; }
 .chip-1 { background: #dce1ff; }
@@ -43,3 +44,8 @@ window, .page { background-color: #f5f3ef; color: #1b1c1a; font-size: 28px; }
 .filebtn { font-size: 32px; min-height: 96px; background: #ffffff; background-image: none; color: #1b1c1a;
            border: 2px solid #c8c6c3; border-radius: 20px; padding: 12px 24px; }
 .filebtn:hover { background: #ffdbd0; border-color: #7c2d12; }
+
+/* Email 1 / Email 2 buttons inside the Email card */
+.account { font-size: 32px; font-weight: bold; min-height: 80px; background: #ffffff; background-image: none;
+           color: #7c2d12; border: 2px solid #7c2d12; border-radius: 20px; }
+.account:hover { background: #ffdbd0; }
