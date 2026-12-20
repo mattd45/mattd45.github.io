@@ -133,7 +133,7 @@ class Shell:
         header.pack_start(self.clock_big, False, False, 0)
         header.pack_start(words, False, False, 0)
         page.pack_start(header, False, False, 0)
-        cards = Gtk.Box(spacing=24, homogeneous=True, valign=Gtk.Align.FILL)
+        cards = Gtk.Box(spacing=24, homogeneous=True, valign=Gtk.Align.CENTER)
         for index, tile in enumerate(self.tiles):
             cards.pack_start(self._card(index, tile), True, True, 0)
         page.pack_start(cards, True, True, 0)
