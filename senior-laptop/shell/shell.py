@@ -120,7 +120,7 @@ class Shell:
         box.pack_start(self._chip(index, tile), False, False, 0)
         box.pack_start(title, True, True, 0)
         if tile.accounts:
-            for account in tile.accounts:
+            for account in reversed(tile.accounts):   # pack_end stacks upwards, so reverse keeps 1 above 2
                 pick = big_button(account.label, "account")
                 pick.connect("clicked", lambda _b, a=account: self._on_account(a))
                 box.pack_end(pick, False, False, 0)
