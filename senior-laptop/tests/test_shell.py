@@ -225,3 +225,31 @@ def test_sway_restarts_the_shell_if_it_ever_exits():
 def test_bottom_bar_is_drawn_above_fullscreen_browser_windows():
     source = (SHELL / "shell.py").read_text()
     assert "set_layer(self.bar, GtkLayerShell.Layer.OVERLAY)" in source
+
+
+# ---- HearthOS look (Stitch design, decisions B6) ----
+def _lum(hex_colour):
+    channels = [int(hex_colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+def _contrast(a, b):
+    hi, lo = sorted((_lum(a), _lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def test_theme_uses_the_hearthos_palette_with_readable_contrast():
+    css = (SHELL / "theme.css").read_text().lower()
+    for token in ("#f5f3ef", "#ffffff", "#7c2d12", "#1b1c1a", "#c8c6c3", "#93000a"):
+        assert token in css, token
+    assert "#0b5cad" not in css, "old blue theme left behind"
+    for fg, bg in (("#1b1c1a", "#f5f3ef"), ("#1b1c1a", "#ffffff"), ("#7c2d12", "#ffffff"),
+                   ("#ffffff", "#93000a"), ("#ffffff", "#7c2d12"), ("#3a0b00", "#ffdbd0")):
+        assert _contrast(fg, bg) >= 7, (fg, bg, _contrast(fg, bg))
+
+
+def test_theme_styles_the_home_header_cards_and_footer():
+    css = (SHELL / "theme.css").read_text()
+    for selector in (".clock-big", ".greeting", ".card", ".card-title", ".icon-chip", ".bar", ".danger"):
+        assert selector in css, selector

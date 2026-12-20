@@ -97,23 +97,50 @@ class Shell:
         box.get_style_context().add_class("page")
         return box
 
+    def _card(self, index, tile):
+        """One big white card: coloured icon square, the name, and 'Open'."""
+        button = Gtk.Button()
+        button.get_style_context().add_class("card")
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        chip = Gtk.Label(label=tile.icon)
+        chip.set_halign(Gtk.Align.START)
+        for name in ("icon-chip", f"chip-{index % 5}"):
+            chip.get_style_context().add_class(name)
+        title = Gtk.Label(label=tile.label, xalign=0)
+        title.set_line_wrap(True)
+        title.get_style_context().add_class("card-title")
+        opener = Gtk.Label(label="Open  \u2192", xalign=0)
+        opener.get_style_context().add_class("card-open")
+        box.pack_start(chip, False, False, 0)
+        box.pack_start(title, True, True, 0)
+        box.pack_end(opener, False, False, 0)
+        button.add(box)
+        button.connect("clicked", self._on_tile, tile)
+        return button
+
     def _build_home(self):
         page = self._page()
-        self.greeting = Gtk.Label()
+        header = Gtk.Box(spacing=48)
+        self.clock_big = Gtk.Label(xalign=0)
+        self.clock_big.get_style_context().add_class("clock-big")
+        words = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        self.greeting = Gtk.Label(xalign=0)
         self.greeting.get_style_context().add_class("greeting")
-        self.datetime = Gtk.Label()
+        self.datetime = Gtk.Label(xalign=0)
         self.datetime.get_style_context().add_class("datetime")
-        page.pack_start(self.greeting, False, False, 0)
-        page.pack_start(self.datetime, False, False, 0)
-        grid = Gtk.Grid(column_spacing=24, row_spacing=24, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+        words.pack_start(self.greeting, False, False, 0)
+        words.pack_start(self.datetime, False, False, 0)
+        header.pack_start(self.clock_big, False, False, 0)
+        header.pack_start(words, False, False, 0)
+        page.pack_start(header, False, False, 0)
+        cards = Gtk.Box(spacing=24, homogeneous=True, valign=Gtk.Align.CENTER)
         for index, tile in enumerate(self.tiles):
-            button = big_button(f"{tile.icon}\n{tile.label}", "tile")
-            button.connect("clicked", self._on_tile, tile)
-            grid.attach(button, index % 3, index // 3, 1, 1)
+            cards.pack_start(self._card(index, tile), True, True, 0)
+        page.pack_start(cards, True, True, 0)
         off = big_button("Turn off", "danger")
+        off.set_halign(Gtk.Align.END)
         off.connect("clicked", lambda _b: self._on_turn_off())
-        grid.attach(off, 2, 1, 1, 1)
-        page.pack_start(grid, True, True, 0)
+        page.pack_start(off, False, False, 0)
         self.stack.add_named(page, "home")
 
     def _turn_off_page(self):
@@ -154,7 +181,8 @@ class Shell:
     def _tick(self):
         now = datetime.now()
         self.greeting.set_text(core.greeting(now, os.environ.get("HER_NAME", "there")))
-        self.datetime.set_text(f"{core.date_text(now)}   {core.clock_text(now)}")
+        self.clock_big.set_text(core.clock_text(now))
+        self.datetime.set_text(core.date_text(now))
         self.clock.set_text(core.clock_text(now))
         if self.app is not None and self.app.poll() is not None:
             self.go_home()
@@ -217,7 +245,7 @@ class Shell:
             page.pack_start(Gtk.Label(label=text("downloads_empty")), False, False, 0)
         listing = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         for path in files:
-            button = big_button(path.name, "tile")
+            button = big_button(path.name, "filebtn")
             button.get_child().set_ellipsize(Pango.EllipsizeMode.MIDDLE)
             url = "file://" + urllib.parse.quote(str(path))
             button.connect("clicked", lambda _b, u=url: self.launch(

@@ -1,18 +1,45 @@
-/* Sizes and colours from docs/ux-spec.md: dark text on white, large everything. */
-* { font-family: "DejaVu Sans", sans-serif; }
-window, .page { background-color: #ffffff; color: #111111; font-size: 28px; }
-.greeting { font-size: 48px; font-weight: bold; }
-.datetime { font-size: 32px; }
-.tile { font-size: 40px; min-height: 180px; min-width: 300px; background: #e8f0fb;
-        border: 4px solid #0b5cad; border-radius: 16px; color: #111111; }
-.tile:hover { background: #cfe0f7; }
-.tile-icon { font-size: 64px; }
-.bar { background-color: #0b5cad; }
-.bar button { font-size: 28px; min-height: 72px; min-width: 110px; background: #ffffff;
-              color: #111111; border-radius: 12px; margin: 6px; }
-.bar button:hover { background: #cfe0f7; }
-.bar .clock { font-size: 32px; color: #ffffff; margin: 12px; }
-.toast { background-color: #fff4c2; color: #111111; font-size: 32px; border: 4px solid #111111;
-         border-radius: 16px; padding: 24px; }
-.toast button { font-size: 28px; min-height: 72px; }
-.danger { font-size: 32px; min-height: 96px; }
+/* HearthOS look (Stitch design, decisions B6), kept inside docs/ux-spec.md sizes:
+   text 28px or more, buttons 72px or more, dark text on light, contrast 7:1 or better.
+   Fonts: Outfit / Commissioner if installed, otherwise DejaVu Sans (nothing is fetched online). */
+* { font-family: "Commissioner", "Outfit", "DejaVu Sans", sans-serif; }
+window, .page { background-color: #f5f3ef; color: #1b1c1a; font-size: 28px; }
+
+/* header */
+.clock-big { font-family: "Outfit", "DejaVu Sans", sans-serif; font-size: 96px; font-weight: bold; color: #1b1c1a; }
+.greeting { font-family: "Outfit", "DejaVu Sans", sans-serif; font-size: 48px; font-weight: bold; color: #7c2d12; }
+.datetime { font-size: 32px; color: #1b1c1a; }
+
+/* the five big cards */
+.card { background: #ffffff; background-image: none; border: 2px solid #c8c6c3; border-radius: 24px;
+        padding: 24px; min-height: 300px; min-width: 280px; color: #1b1c1a; font-size: 28px; }
+.card:hover, .card:focus { background: #ffdbd0; border-color: #7c2d12; }
+.card-title { font-family: "Outfit", "DejaVu Sans", sans-serif; font-size: 40px; font-weight: bold; color: #1b1c1a; }
+.card-open { font-size: 28px; font-weight: bold; color: #7c2d12; }
+.icon-chip { font-size: 64px; min-width: 112px; min-height: 112px; border-radius: 24px; }
+.chip-0 { background: #ffdbd0; }
+.chip-1 { background: #dce1ff; }
+.chip-2 { background: #f9dcd4; }
+.chip-3 { background: #dcfce7; }
+.chip-4 { background: #eae8e4; }
+
+/* bottom bar over every app */
+.bar { background-color: #ffffff; border-top: 2px solid #c8c6c3; padding: 6px 24px; }
+.bar button { font-size: 28px; font-weight: bold; min-height: 72px; min-width: 110px; background: #ffffff;
+              background-image: none; color: #1b1c1a; border: 2px solid #c8c6c3; border-radius: 20px; margin: 6px; }
+.bar button:hover { background: #ffdbd0; border-color: #7c2d12; }
+.bar .clock { font-size: 32px; font-weight: bold; color: #7c2d12; margin: 12px; }
+
+/* messages */
+.toast { background-color: #ffdbd0; color: #3a0b00; font-size: 32px; border: 2px solid #7c2d12;
+         border-radius: 24px; padding: 24px; }
+.toast button { font-size: 28px; min-height: 72px; border-radius: 20px; }
+
+/* turn off: dark red with white text */
+.danger { font-size: 32px; font-weight: bold; min-height: 96px; min-width: 260px; background: #93000a;
+          background-image: none; color: #ffffff; border: 2px solid #93000a; border-radius: 24px; }
+.danger:hover { background: #7c2d12; }
+
+/* a delivered file in My Downloads */
+.filebtn { font-size: 32px; min-height: 96px; background: #ffffff; background-image: none; color: #1b1c1a;
+           border: 2px solid #c8c6c3; border-radius: 20px; padding: 12px 24px; }
+.filebtn:hover { background: #ffdbd0; border-color: #7c2d12; }

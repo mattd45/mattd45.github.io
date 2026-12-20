@@ -80,3 +80,10 @@ Generated from the build ledger. Every "Ruling" is a decision made without askin
 - Turn off may fail silently without polkit/logind session.
 - airlock sandboxing could be tighter (capabilities, syscall filter, address families).
 - WebP, GIF and HEIC photos are rejected.
+
+### B6 — Home screen restyled to the Stitch "HearthOS" design
+Colours, 2px-bordered rounded white cards, big clock + greeting header and a dark-red Turn off
+come from the Stitch project. Kept from the spec (not from the design): the five tiles incl. Help,
+the Home/Back/Print/Volume/Help bar, no invented badges, no video-call button, text >= 28px,
+buttons >= 72px, contrast >= 7:1 (tests enforce it). Outfit/Commissioner are used only if installed;
+nothing is fetched from the web, so the fallback is DejaVu Sans.
