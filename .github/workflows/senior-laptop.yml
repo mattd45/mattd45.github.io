@@ -18,6 +18,7 @@ jobs:
           bash senior-laptop/tests/alert_selftest.sh
           bash senior-laptop/tests/provision_selftest.sh
           bash senior-laptop/tests/battery_selftest.sh
+          bash senior-laptop/tests/update_selftest.sh
       - name: pytest
         run: |
           pip install pytest

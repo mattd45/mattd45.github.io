@@ -104,3 +104,9 @@ in there once. Other tiles still say "Open".
 Margaret's favourite colours are blue and green. Home is now navy (#0B2545) with white cards, green edges,
 yellow greeting and yellow bottom-bar buttons. Supersedes the stone/chestnut palette in B6; sizes and the
 7:1 contrast rule are unchanged and tested.
+
+### B10 — senior-laptop-update (remote changes from a phone)
+`sudo senior-laptop-update` (installed by 01-base) fast-forwards the kit branch, re-runs only the stages whose
+files changed (shell -> 07, browser -> 05, airlock -> 06), restarts the Home screen and runs verify. Anything else
+(e.g. scripts/02-network.sh) is flagged MANUAL, never applied automatically. Reach the laptop from a phone over
+Tailscale SSH. Defaults: KIT_DIR=/home/admin/kit, KIT_BRANCH=laptop-bringup.

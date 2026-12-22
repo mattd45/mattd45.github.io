@@ -21,6 +21,9 @@ run apt-get install -y openssh-server
 run systemctl enable --now ssh
 run_ok systemctl disable --now bluetooth
 
+# One-command updates over SSH (Tailscale): sudo senior-laptop-update
+run install -D -m 0755 "$SENIOR_LAPTOP_DIR/hardening/senior-laptop-update.sh" /usr/local/sbin/senior-laptop-update
+
 # Battery: stop charging at ~80% (Lenovo Conservation Mode), re-applied at every boot.
 run install -D -m 0755 "$SENIOR_LAPTOP_DIR/hardening/conservation-mode.sh" /usr/local/sbin/senior-laptop-conservation
 write_file /etc/systemd/system/conservation-mode.service 0644 <<'UNIT'
