@@ -279,3 +279,34 @@ def test_logo_images_exist_for_email_facebook_and_word():
         assert image and (SHELL / image).is_file(), (label, image)
         assert (SHELL / image).read_bytes()[:4] == b"\x89PNG"
     assert tiles["Help"].image is None
+
+
+# ---- "Check for updates" button (decisions B11) ----
+def test_update_request_creates_the_flag_once_and_survives_a_missing_directory(tmp_path):
+    core = mod("core")
+    flag = tmp_path / "request"
+    assert core.request_update(flag) is True and flag.exists()
+    assert core.request_update(flag) is False          # one request at a time
+    assert core.request_update(tmp_path / "no-such-dir" / "request") is False
+
+
+def test_update_status_is_parsed_and_only_trusted_when_new_enough():
+    core = mod("core")
+    assert core.parse_update_status("done 1000") == ("done", 1000)
+    assert core.parse_update_status("") is None
+    assert core.parse_update_status("nonsense") is None
+    assert core.parse_update_status("exploded 5") is None          # unknown states are ignored
+    assert core.update_outcome("done 1000", since=900) == "done"
+    assert core.update_outcome("done 1000", since=1001) is None    # older than the request
+    assert core.update_outcome("running 1000", since=900) == "running"
+
+
+def test_update_copy_covers_every_state_in_plain_words():
+    cd = mod("copydeck")
+    for key in ("update_button", "update_running", "update_uptodate", "update_done", "update_failed",
+                "update_unavailable"):
+        assert cd.text(key).strip(), key
+    assert "{" not in cd.text("update_failed")
+    core = mod("core")
+    assert [core.update_copy_key(s) for s in ("running", "uptodate", "done", "failed")] == \
+        ["update_running", "update_uptodate", "update_done", "update_failed"]

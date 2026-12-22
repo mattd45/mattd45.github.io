@@ -24,6 +24,38 @@ run_ok systemctl disable --now bluetooth
 # One-command updates over SSH (Tailscale): sudo senior-laptop-update
 run install -D -m 0755 "$SENIOR_LAPTOP_DIR/hardening/senior-laptop-update.sh" /usr/local/sbin/senior-laptop-update
 
+# "Check for updates" button: Margaret may only DROP a flag file (a directory she can write to but not list);
+# a root service notices it and runs the one fixed update command. She never gets sudo or a shell.
+write_file /etc/tmpfiles.d/senior-laptop-update.conf 0644 <<'TMPF'
+d /run/senior-laptop-update 0730 root grandma -
+d /run/senior-laptop-status 0755 root root -
+TMPF
+run systemd-tmpfiles --create
+write_file /etc/systemd/system/senior-laptop-update.path 0644 <<'UNIT'
+[Unit]
+Description=Margaret tapped "Check for updates"
+
+[Path]
+PathExists=/run/senior-laptop-update/request
+Unit=senior-laptop-update.service
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+write_file /etc/systemd/system/senior-laptop-update.service 0644 <<'UNIT'
+[Unit]
+Description=Update the senior laptop kit (snapshot, apply, verify, roll back on failure)
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment=KIT_DIR=/home/admin/kit
+ExecStart=/usr/local/sbin/senior-laptop-update --auto
+TimeoutStartSec=1800
+UNIT
+run systemctl daemon-reload
+run systemctl enable --now senior-laptop-update.path
+
 # Battery: stop charging at ~80% (Lenovo Conservation Mode), re-applied at every boot.
 run install -D -m 0755 "$SENIOR_LAPTOP_DIR/hardening/conservation-mode.sh" /usr/local/sbin/senior-laptop-conservation
 write_file /etc/systemd/system/conservation-mode.service 0644 <<'UNIT'

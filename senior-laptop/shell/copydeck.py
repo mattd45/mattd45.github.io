@@ -21,6 +21,12 @@ COPY = {
     "turn_off_no": "Keep working",
     "help_title": "Need help? Call {ADMIN_NAME}",
     "connected_for_support": "{ADMIN_NAME} can see this computer if you ask.",
+    "update_button": "Check for updates",
+    "update_running": "Updating. Please wait, this can take a few minutes. Don't turn the computer off.",
+    "update_uptodate": "Everything is already up to date.",
+    "update_done": "Updated. Everything is ready.",
+    "update_failed": "The update didn't work, so the old version is back. Ask {ADMIN_NAME}.",
+    "update_unavailable": "Updates aren't available right now. Ask {ADMIN_NAME}.",
     "block_page": "That page isn't available. Tap Help and {ADMIN_NAME} will sort it out.",
 }
 

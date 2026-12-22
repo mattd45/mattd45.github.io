@@ -71,12 +71,15 @@ class Shell:
         self.app = None
         self.seen_messages = set()
         self.active_alerts = set()
+        self.update_since = 0
+        self.update_polls = 0
         self._build_main()
         self._build_bar()
         self._tick()          # after both windows exist: it updates the greeting and the bar clock
         GLib.timeout_add_seconds(1, self._tick)
         GLib.timeout_add_seconds(2, self._poll_spool)
         GLib.timeout_add_seconds(20, self._poll_status)
+        GLib.timeout_add_seconds(3, lambda: self._announce_last_update() and False)
 
     # ---- windows ----
     def _build_main(self):
@@ -257,7 +260,56 @@ class Shell:
             label = Gtk.Label(label=line)
             label.set_line_wrap(True)
             page.pack_start(label, False, False, 0)
+        check = big_button(text("update_button"), "filebtn")
+        check.connect("clicked", lambda _b: self.check_for_updates())
+        page.pack_start(check, False, False, 0)
         self._replace_page("help", page)
+
+    # ---- "Check for updates": drop a flag, then watch the status file a root service writes ----
+    def check_for_updates(self):
+        if not self._click_ok():
+            return
+        self.update_since = int(datetime.now().timestamp())
+        if not core.request_update():
+            Toast(text("update_unavailable"))
+            return
+        self.update_polls = 0
+        page = self._page()
+        self.update_label = Gtk.Label(label=text("update_running"))
+        self.update_label.set_line_wrap(True)
+        self.update_ok = big_button("OK", "filebtn")
+        self.update_ok.connect("clicked", lambda _b: self.go_home())
+        page.pack_start(self.update_label, True, True, 0)
+        page.pack_start(self.update_ok, False, False, 0)
+        self._replace_page("update", page)
+        self.update_ok.set_sensitive(False)
+        GLib.timeout_add_seconds(2, self._poll_update)
+
+    def _poll_update(self):
+        self.update_polls += 1
+        try:
+            status = core.UPDATE_STATUS.read_text()
+        except OSError:
+            status = ""
+        outcome = core.update_outcome(status, self.update_since)
+        if outcome in ("uptodate", "done", "failed"):
+            self.update_label.set_text(text(core.update_copy_key(outcome)))
+            self.update_ok.set_sensitive(True)
+            return False
+        if self.update_polls > 900:          # 30 minutes with no answer: stop waiting
+            self.update_label.set_text(text("update_failed"))
+            self.update_ok.set_sensitive(True)
+            return False
+        return True
+
+    def _announce_last_update(self):
+        """The Home screen restarts during an update, so say how it went once it is back."""
+        try:
+            parsed = core.parse_update_status(core.UPDATE_STATUS.read_text())
+        except OSError:
+            return
+        if parsed and parsed[0] in ("done", "failed") and datetime.now().timestamp() - parsed[1] < 300:
+            Toast(text(core.update_copy_key(parsed[0])))
 
     def show_downloads(self):
         page = self._page()

@@ -13,3 +13,6 @@ systemctl is-enabled --quiet nightly-reboot.timer
 systemctl is-enabled --quiet unattended-upgrades
 grep -q 'user = "grandma"' /etc/greetd/config.toml
 systemctl is-enabled --quiet conservation-mode.service
+systemctl is-enabled --quiet senior-laptop-update.path
+[ -x /usr/local/sbin/senior-laptop-update ]
+stat -c "%U:%G %a" /run/senior-laptop-update | grep -qx "root:grandma 730"   # she can drop a flag, not read or list

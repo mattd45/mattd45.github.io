@@ -128,3 +128,41 @@ def list_downloads(directory: Path) -> list[Path]:
         return []
     files = [p for p in directory.iterdir() if p.is_file() and not p.name.startswith(".")]
     return sorted(files, key=lambda p: p.stat().st_mtime, reverse=True)
+
+
+# ---- "Check for updates": she only drops a flag; a root service does the work ----
+UPDATE_REQUEST = Path("/run/senior-laptop-update/request")
+UPDATE_STATUS = Path("/run/senior-laptop-status/update")
+UPDATE_STATES = ("running", "uptodate", "done", "failed")
+_UPDATE_COPY = {"running": "update_running", "uptodate": "update_uptodate",
+                "done": "update_done", "failed": "update_failed"}
+
+
+def request_update(request: Path = UPDATE_REQUEST) -> bool:
+    """Ask the root update service to run. False if a request is already waiting or it can't be made."""
+    try:
+        fd = os.open(request, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except OSError:
+        return False
+    os.close(fd)
+    return True
+
+
+def parse_update_status(text_value: str):
+    """'done 1766400000' -> ('done', 1766400000); anything unexpected -> None."""
+    parts = text_value.split()
+    if len(parts) != 2 or parts[0] not in UPDATE_STATES or not parts[1].isdigit():
+        return None
+    return parts[0], int(parts[1])
+
+
+def update_outcome(text_value: str, since: int):
+    """The state to act on, ignoring anything written before `since` (an older update's result)."""
+    parsed = parse_update_status(text_value)
+    if parsed is None or parsed[1] < since:
+        return None
+    return parsed[0]
+
+
+def update_copy_key(state: str) -> str:
+    return _UPDATE_COPY[state]

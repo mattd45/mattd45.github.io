@@ -110,3 +110,13 @@ yellow greeting and yellow bottom-bar buttons. Supersedes the stone/chestnut pal
 files changed (shell -> 07, browser -> 05, airlock -> 06), restarts the Home screen and runs verify. Anything else
 (e.g. scripts/02-network.sh) is flagged MANUAL, never applied automatically. Reach the laptop from a phone over
 Tailscale SSH. Defaults: KIT_DIR=/home/admin/kit, KIT_BRANCH=laptop-bringup.
+
+### B11 — "Check for updates" button for Margaret
+A button on the Help page (not Home). She can only drop a flag file in /run/senior-laptop-update (0730 root:grandma:
+writable, not listable); `senior-laptop-update.path` notices it and a root service runs
+`senior-laptop-update --auto`, which snapshots (snapper), pulls the kit, re-runs only the changed stages (shell,
+browser, airlock), restarts the screen and runs verify. If verify fails it resets the kit to the previous commit and
+re-applies it, then reports "failed". Progress is a status file the shell reads; after the screen restarts, a toast
+says how it went. She never gets sudo. Network/hardening changes are never auto-applied (flagged MANUAL).
+Known risk: whoever can push to mattd45/senior-laptop-kit controls the laptop as root: keep GitHub 2FA on;
+commit-signature checking is NOT built yet.
