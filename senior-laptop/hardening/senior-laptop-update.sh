@@ -65,7 +65,17 @@ echo "Re-running stages: $stages"
 apply() {
   ( cd "$KIT/senior-laptop" && bash provision.sh --only "$stages" ) || return 1
   case ",$stages," in *,05,*|*,07,*) restart_screen ;; esac
-  ( cd "$KIT/senior-laptop" && bash verify/run.sh --only "$stages" )
+  verify_with_retries
+}
+
+# The screen takes a few seconds to come back after a restart, so a first failure may only be "not up yet".
+verify_with_retries() {
+  local attempt
+  for attempt in 1 2 3 4; do
+    ( cd "$KIT/senior-laptop" && bash verify/run.sh --only "$stages" ) && return 0
+    [ "$attempt" -eq 4 ] || sleep "${VERIFY_WAIT:-6}"
+  done
+  return 1
 }
 
 if apply; then status done; exit 0; fi

@@ -31,6 +31,7 @@ P
 cat >"$w/src/senior-laptop/verify/run.sh" <<'V'
 #!/usr/bin/env bash
 echo "verify $*" >>"$CALLS"
+if [ -e "$VERIFY_FLAKY" ]; then rm -f "$VERIFY_FLAKY"; exit 1; fi   # fails once, e.g. screen still starting
 [ ! -e "$VERIFY_FAILS" ] || exit 1
 V
 echo one >"$w/src/senior-laptop/shell/theme.css"
@@ -38,7 +39,7 @@ git -C "$w/src" add -A; git -C "$w/src" commit -qm one
 git -C "$w/src" remote add origin "$w/origin.git"; git -C "$w/src" push -q origin laptop-bringup
 git clone -q -b laptop-bringup "$w/origin.git" "$w/kit"
 export UPDATE_TEST=1 KIT_DIR="$w/kit" KIT_BRANCH=laptop-bringup CALLS="$w/calls" STATUS_FILE="$w/status" \
-       REQUEST_FILE="$w/request" VERIFY_FAILS="$w/verify-fails"
+       REQUEST_FILE="$w/request" VERIFY_FAILS="$w/verify-fails" VERIFY_FLAKY="$w/verify-flaky" VERIFY_WAIT=0
 run() { : >"$CALLS"; bash "$TOOL" --auto >/dev/null 2>&1; echo $?; }
 state() { cut -d' ' -f1 "$STATUS_FILE"; }
 push_change() { echo "$1" >"$w/src/$2"; git -C "$w/src" add -A; git -C "$w/src" commit -qm "$1"; git -C "$w/src" push -q origin laptop-bringup; }
@@ -67,6 +68,14 @@ touch "$VERIFY_FAILS"
 [ "$(git -C "$w/kit" rev-parse HEAD)" = "$good" ] || bad "kit not rolled back to the last good commit"
 [ "$(grep -c 'provision --only 07' "$CALLS")" = 2 ] || bad "previous version not re-applied"
 rm -f "$VERIFY_FAILS"
+
+# verify that fails once while the screen is still starting is retried, not rolled back
+push_change flaky senior-laptop/shell/theme.css
+git -C "$w/kit" pull -q origin laptop-bringup 2>/dev/null; git -C "$w/kit" reset -q --hard "$good"
+touch "$VERIFY_FLAKY"
+[ "$(run)" = 0 ] || bad "a verify that passes on retry should succeed"
+[ "$(state)" = done ] || bad "flaky verify status should be done, was $(state)"
+[ "$(grep -c 'verify --only 07' "$CALLS")" = 2 ] || bad "verify should have been retried once"
 
 # docs-only change needs no stage
 git clone -q -b laptop-bringup "$w/origin.git" "$w/kit2"
