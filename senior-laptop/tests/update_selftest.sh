@@ -56,7 +56,7 @@ push_change two senior-laptop/shell/theme.css
 [ "$(state)" = done ] || bad "status should be done, was $(state)"
 grep -q "provision --only 07" "$CALLS" || bad "stage 07 not re-run"
 grep -q "verify --only 07" "$CALLS" || bad "stage 07 not verified"
-[ "$(cat "$w/kit/senior-laptop/shell/theme.css")" = two ] || bad "kit not updated"
+[ "$(tr -d "\r" <"$w/kit/senior-laptop/shell/theme.css")" = two ] || bad "kit not updated"
 
 # a change that fails verify is rolled back and re-applied
 good="$(git -C "$w/kit" rev-parse HEAD)"
