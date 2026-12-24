@@ -262,6 +262,9 @@ class Shell:
             page.pack_start(label, False, False, 0)
         check = big_button(text("update_button"), "filebtn")
         check.connect("clicked", lambda _b: self.check_for_updates())
+        wifi = big_button(text("wifi_button"), "filebtn")
+        wifi.connect("clicked", lambda _b: self.show_wifi())
+        page.pack_start(wifi, False, False, 0)
         page.pack_start(check, False, False, 0)
         self._replace_page("help", page)
 
@@ -310,6 +313,87 @@ class Shell:
             return
         if parsed and parsed[0] in ("done", "failed") and datetime.now().timestamp() - parsed[1] < 300:
             Toast(text(core.update_copy_key(parsed[0])))
+
+    # ---- Wi-Fi: pick a network, type the password; a root helper connects ----
+    def show_wifi(self):
+        page = self._page()
+        page.pack_start(Gtk.Label(label=text("wifi_title")), False, False, 0)
+        try:
+            out = subprocess.run(core.WIFI_SCAN, capture_output=True, text=True, timeout=20).stdout
+        except (OSError, subprocess.SubprocessError):
+            out = ""
+        networks = core.parse_wifi_scan(out)
+        listing = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        for network in networks:
+            button = big_button(f"{network.ssid}   ({network.signal}%)", "filebtn")
+            button.connect("clicked", lambda _b, n=network: self.show_wifi_password(n))
+            listing.pack_start(button, False, False, 0)
+        if not networks:
+            listing.pack_start(Gtk.Label(label=text("wifi_none")), False, False, 0)
+        scroller = Gtk.ScrolledWindow()
+        scroller.add(listing)
+        page.pack_start(scroller, True, True, 0)
+        again = big_button(text("wifi_again"), "filebtn")
+        again.connect("clicked", lambda _b: self.show_wifi())
+        page.pack_start(again, False, False, 0)
+        self._replace_page("wifi", page)
+
+    def show_wifi_password(self, network):
+        page = self._page()
+        for line in (network.ssid, text("wifi_password")):
+            page.pack_start(Gtk.Label(label=line), False, False, 0)
+        entry = Gtk.Entry()
+        entry.set_max_length(63)
+        show = Gtk.CheckButton(label=text("wifi_show"))
+        show.set_active(True)                      # easier to type when you can see it
+        show.connect("toggled", lambda box: entry.set_visibility(box.get_active()))
+        note = Gtk.Label()
+        connect = big_button(text("wifi_connect"), "filebtn")
+        back = big_button(text("wifi_back"), "filebtn")
+        submit = lambda _w: self.connect_wifi(network, entry.get_text(), note)
+        connect.connect("clicked", submit)
+        entry.connect("activate", submit)          # the Enter key works too
+        back.connect("clicked", lambda _b: self.show_wifi())
+        for widget in (entry, show, note, connect, back):
+            page.pack_start(widget, False, False, 0)
+        self._replace_page("wifi-password", page)
+        entry.grab_focus()
+
+    def connect_wifi(self, network, password, note):
+        if not self._click_ok():
+            return
+        if not core.wifi_password_ok(password):
+            note.set_text(text("wifi_short"))
+            return
+        since = int(datetime.now().timestamp())
+        if not core.request_wifi(network.ssid, password, network.sae):
+            note.set_text(text("wifi_unavailable"))
+            return
+        page = self._page()
+        label = Gtk.Label(label=text("wifi_connecting"))
+        label.set_line_wrap(True)
+        done = big_button("OK", "filebtn")
+        done.connect("clicked", lambda _b: self.go_home())
+        page.pack_start(label, True, True, 0)
+        page.pack_start(done, False, False, 0)
+        self._replace_page("wifi-result", page)
+        done.set_sensitive(False)
+        polls = [0]
+
+        def poll():
+            polls[0] += 1
+            try:
+                status = core.WIFI_STATUS.read_text()
+            except OSError:
+                status = ""
+            outcome = core.wifi_outcome(status, since)
+            if outcome not in ("connected", "failed") and polls[0] < 60:
+                return True
+            label.set_text(text("wifi_connected" if outcome == "connected" else "wifi_failed"))
+            done.set_sensitive(True)
+            return False
+
+        GLib.timeout_add_seconds(2, poll)
 
     def show_downloads(self):
         page = self._page()

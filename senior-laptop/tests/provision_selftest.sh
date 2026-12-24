@@ -29,6 +29,10 @@ expect 01-base.sh "write /etc/tmpfiles.d/senior-laptop-update.conf"
 expect 01-base.sh "write /etc/systemd/system/senior-laptop-update.path"
 expect 01-base.sh "write /etc/systemd/system/senior-laptop-update.service"
 expect 01-base.sh "enable --now senior-laptop-update.path"
+expect 01-base.sh "write /etc/systemd/system/senior-laptop-wifi.service"
+expect 01-base.sh "enable --now senior-laptop-wifi.path"
+# a re-run of 01 after stage 10 must not bring the SSH server back
+grep -q 'ssh.socket' "$(dirname "$0")/../scripts/01-base.sh" || { echo "FAIL: 01-base.sh must leave SSH off once locked"; fail=1; }
 expect 02-network.sh "ufw allow in proto tcp from 192.168.0.0/16 to any port 22"
 expect 10-lock-ssh.sh "systemctl disable --now ssh"
 expect 10-lock-ssh.sh "ufw delete allow in proto tcp from 192.168.0.0/16 to any port 22"

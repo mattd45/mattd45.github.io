@@ -16,3 +16,6 @@ systemctl is-enabled --quiet conservation-mode.service
 systemctl is-enabled --quiet senior-laptop-update.path
 [ -x /usr/local/sbin/senior-laptop-update ]
 stat -c "%U:%G %a" /run/senior-laptop-update | grep -qx "root:grandma 730"   # she can drop a flag, not read or list
+systemctl is-enabled --quiet senior-laptop-wifi.path
+[ -x /usr/local/sbin/senior-laptop-wifi ]
+stat -c "%U:%G %a" /run/senior-laptop-wifi | grep -qx "root:grandma 730"

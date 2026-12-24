@@ -166,3 +166,82 @@ def update_outcome(text_value: str, since: int):
 
 def update_copy_key(state: str) -> str:
     return _UPDATE_COPY[state]
+
+
+# ---- Wi-Fi screen: list networks ourselves; a root helper does the connecting ----
+WIFI_REQUEST = Path("/run/senior-laptop-wifi/request")
+WIFI_STATUS = Path("/run/senior-laptop-status/wifi")
+WIFI_SCAN = ["nmcli", "-t", "-f", "SSID,SIGNAL,SECURITY", "device", "wifi", "list"]
+
+
+@dataclass(frozen=True)
+class Network:
+    ssid: str
+    signal: int
+    sae: bool       # WPA3 only
+
+
+def _split_terse(line: str) -> list[str]:
+    """Split one `nmcli -t` line: ':' separates fields, backslash escapes."""
+    fields, current, escaped = [], "", False
+    for char in line:
+        if escaped:
+            current, escaped = current + char, False
+        elif char == "\\":
+            escaped = True
+        elif char == ":":
+            fields.append(current)
+            current = ""
+        else:
+            current += char
+    fields.append(current)
+    return fields
+
+
+def parse_wifi_scan(output: str) -> list[Network]:
+    """Password-protected, named networks, strongest first, one entry per name."""
+    best: dict[str, Network] = {}
+    for line in output.splitlines():
+        fields = _split_terse(line)
+        if len(fields) != 3 or not fields[0] or not fields[1].isdigit():
+            continue
+        ssid, signal, security = fields[0], int(fields[1]), fields[2]
+        if "WPA" not in security:
+            continue                      # no open or out-of-date networks
+        sae = "WPA3" in security and "WPA2" not in security and "WPA1" not in security
+        if ssid not in best or signal > best[ssid].signal:
+            best[ssid] = Network(ssid, signal, sae)
+    return sorted(best.values(), key=lambda n: n.signal, reverse=True)
+
+
+def wifi_password_ok(password: str) -> bool:
+    return 8 <= len(password) <= 63
+
+
+def request_wifi(ssid: str, password: str, sae: bool, request: Path = WIFI_REQUEST) -> bool:
+    """Hand the details to the root helper. Written aside then linked, so it is never seen half done."""
+    request = Path(request)
+    aside = request.with_name(request.name + ".new")
+    try:
+        fd = os.open(aside, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError:
+        aside.unlink(missing_ok=True)
+        return False
+    except OSError:
+        return False
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump({"ssid": ssid, "password": password, "sae": sae}, handle)
+        os.link(aside, request)          # fails if a request is already waiting
+        return True
+    except OSError:
+        return False
+    finally:
+        aside.unlink(missing_ok=True)
+
+
+def wifi_outcome(text_value: str, since: int):
+    parts = text_value.split()
+    if len(parts) != 2 or parts[0] not in ("connecting", "connected", "failed") or not parts[1].isdigit():
+        return None
+    return parts[0] if int(parts[1]) >= since else None

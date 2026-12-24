@@ -120,3 +120,11 @@ re-applies it, then reports "failed". Progress is a status file the shell reads;
 says how it went. She never gets sudo. Network/hardening changes are never auto-applied (flagged MANUAL).
 Known risk: whoever can push to mattd45/senior-laptop-kit controls the laptop as root: keep GitHub 2FA on;
 commit-signature checking is NOT built yet.
+
+### B12 — Wi-Fi screen on the Help page
+Help -> Wi-Fi lists password-protected networks (no open ones), takes the password and connects. She gets no
+NetworkManager rights: the shell drops a request in /run/senior-laptop-wifi (0730 root:grandma) and a root
+helper (hardening/wifi_apply.py) validates it and runs nmcli, keeping ignore-auto-dns so Quad9 stays. A wrong
+password removes the new profile and keeps the old one. The password is briefly visible in the process list
+(nmcli argument) on this single-user machine. Also fixed: re-running 01-base after 10-lock-ssh had switched
+sshd back on; 01 now leaves it off once ssh.socket is masked.

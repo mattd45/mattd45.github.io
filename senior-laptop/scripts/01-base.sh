@@ -18,7 +18,12 @@ run passwd -l root
 # Services she must not have. sshd is deliberately NOT here: we provision over it, and
 # scripts/10-lock-ssh.sh turns it off as the very last step (decisions.md, ruling B1).
 run apt-get install -y openssh-server
-run systemctl enable --now ssh
+# Once 10-lock-ssh has masked the socket, a re-run must not bring the LAN SSH server back.
+if [ "$(systemctl is-enabled ssh.socket 2>/dev/null || true)" = masked ]; then
+  run systemctl disable --now ssh
+else
+  run systemctl enable --now ssh
+fi
 run_ok systemctl disable --now bluetooth
 
 # One-command updates over SSH (Tailscale): sudo senior-laptop-update
@@ -55,6 +60,35 @@ TimeoutStartSec=1800
 UNIT
 run systemctl daemon-reload
 run systemctl enable --now senior-laptop-update.path
+
+# Wi-Fi screen: she hands a network name and password to a root helper, which checks them strictly.
+run install -D -m 0755 "$SENIOR_LAPTOP_DIR/hardening/wifi_apply.py" /usr/local/sbin/senior-laptop-wifi
+write_file /etc/tmpfiles.d/senior-laptop-wifi.conf 0644 <<'TMPF'
+d /run/senior-laptop-wifi 0730 root grandma -
+TMPF
+run systemd-tmpfiles --create
+write_file /etc/systemd/system/senior-laptop-wifi.path 0644 <<'UNIT'
+[Unit]
+Description=A network was chosen on the Wi-Fi screen
+
+[Path]
+PathExists=/run/senior-laptop-wifi/request
+Unit=senior-laptop-wifi.service
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+write_file /etc/systemd/system/senior-laptop-wifi.service 0644 <<'UNIT'
+[Unit]
+Description=Connect to the chosen Wi-Fi network
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /usr/local/sbin/senior-laptop-wifi
+TimeoutStartSec=180
+UNIT
+run systemctl daemon-reload
+run systemctl enable --now senior-laptop-wifi.path
 
 # Battery: stop charging at ~80% (Lenovo Conservation Mode), re-applied at every boot.
 run install -D -m 0755 "$SENIOR_LAPTOP_DIR/hardening/conservation-mode.sh" /usr/local/sbin/senior-laptop-conservation

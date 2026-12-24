@@ -50,3 +50,7 @@ window, .page { background-color: #0b2545; color: #ffffff; font-size: 28px; }
            background-image: none; color: #14532d; border: 2px solid #dcfce7; border-radius: 36px; }
 .account:hover { background: #ffffff; border-color: #14532d; }
 /* update-button live test 1633 */
+
+/* Wi-Fi password box */
+entry { font-size: 32px; min-height: 72px; background: #ffffff; background-image: none; color: #0b2545;
+        border: 3px solid #2f9e6b; border-radius: 20px; padding: 0 24px; }
